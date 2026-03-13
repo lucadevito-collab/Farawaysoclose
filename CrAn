@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCP Credit Memo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#1A3A6B;--blue:#2B5FA4;--gold:#B8902A;--lgold:#F5EDD0;--green:#1A7A4A;--red:#C0392B;--amber:#CC7A00;--gray:#F2F4F7;--mgray:#8A95A3;--white:#fff;--text:#1A1A2E;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Georgia,serif;background:#EEF2F8;color:var(--text);font-size:13px;}
+#hdr{background:linear-gradient(90deg,var(--navy),var(--blue));position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(26,58,107,.4);}
+.hi{max-width:1060px;margin:0 auto;padding:0 20px;}
+.ht{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;flex-wrap:wrap;gap:8px;}
+.lw{display:flex;align-items:center;gap:12px;}
+.lb{width:36px;height:36px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lb span{color:var(--navy);font-weight:900;font-size:12px;}
+.lt{padding-right:14px;border-right:1px solid rgba(184,144,42,.4);}
+.lt h1{color:var(--lgold);font-size:12px;font-weight:700;}
+.lt p{color:#7a9cc0;font-size:9px;letter-spacing:.8px;text-transform:uppercase;}
+.dl h2{color:#fff;font-size:11px;font-weight:700;padding-left:12px;}
+.dl p{color:#7a9cc0;font-size:9px;padding-left:12px;}
+.bgs{display:flex;gap:6px;}
+.bg{border-radius:20px;padding:3px 10px;font-size:9px;font-weight:700;color:var(--lgold);}
+.bga{background:rgba(204,122,0,.3);border:1px solid rgba(204,122,0,.6);}
+.bgg{background:rgba(184,144,42,.2);border:1px solid rgba(184,144,42,.5);}
+#nav{display:flex;border-top:1px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none;}
+#nav::-webkit-scrollbar{display:none;}
+.nb{padding:9px 16px;background:none;border:none;cursor:pointer;color:#7a9cc0;font-family:Georgia,serif;font-size:11px;border-bottom:3px solid transparent;white-space:nowrap;transition:.18s;}
+.nb.on{color:var(--lgold);border-bottom-color:var(--gold);font-weight:700;}
+.nb:hover:not(.on){color:#aac;}
+#cnt{max-width:1060px;margin:0 auto;padding:22px 20px;}
+.sec{display:none;}.sec.on{display:block;}
+.st{margin-bottom:18px;}
+.str{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.sb{width:4px;height:26px;background:linear-gradient(var(--gold),var(--amber));border-radius:2px;flex-shrink:0;}
+.st h3{font-size:18px;color:var(--navy);font-weight:700;}
+.st p{margin-left:12px;font-size:11px;color:var(--mgray);}
+.card{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 2px 10px rgba(26,58,107,.07);}
+.ct{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.gf{grid-column:1/-1;}
+.kpi{background:#fff;border-radius:8px;padding:12px 14px;box-shadow:0 2px 10px rgba(26,58,107,.06);border-left:4px solid var(--green);}
+.kl{font-size:9px;color:var(--mgray);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.kv{font-size:22px;font-weight:700;font-family:Georgia,serif;}
+.ks{font-size:10px;color:var(--mgray);margin-top:1px;}
+.alrt{border-radius:7px;padding:10px 14px;margin-bottom:16px;display:flex;gap:10px;background:#FFF8E1;border-left:4px solid var(--amber);}
+.ai{font-size:16px;flex-shrink:0;}
+.at{font-weight:700;color:#7D4E00;font-size:12px;margin-bottom:3px;}
+.ab{color:#7D4E00;font-size:11px;}
+.alrt-r{background:#FDECEA;border-left-color:var(--red);}
+.alrt-r .at,.alrt-r .ab{color:var(--red);}
+.rband{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:10px;padding:20px 24px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.rlbl{font-size:9px;color:var(--lgold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.rnum{font-size:40px;font-weight:700;color:var(--lgold);line-height:1;font-family:Georgia,serif;}
+.rsub{font-size:11px;color:#aac;margin-top:4px;}
+.rright{text-align:right;}
+.rright .rlbl{color:#aac;}
+.delib{background:var(--amber);color:#fff;font-weight:700;font-size:12px;padding:7px 16px;border-radius:5px;display:inline-block;}
+.rnote{font-size:10px;color:#aac;margin-top:6px;}
+.rnote strong{color:var(--lgold);}
+.br{margin-bottom:10px;}
+.brt{display:flex;justify-content:space-between;margin-bottom:3px;font-size:11px;}
+.btrack{height:5px;background:#eef;border-radius:3px;}
+.bfill{height:100%;border-radius:3px;}
+.ptbl{width:100%;border-collapse:collapse;}
+.ptbl th{background:var(--navy);color:#fff;padding:7px 9px;font-size:10px;text-align:left;font-weight:700;}
+.ptbl td{padding:8px 9px;font-size:11px;border-bottom:1px solid #f0f0f8;}
+.ptbl tr:nth-child(even) td{background:#f9fafc;}
+.cvr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f0f8;}
+.ci{font-size:14px;flex-shrink:0;}
+.cn{flex:1;}
+.cn .nm{font-size:11px;color:var(--text);}
+.cn .sg{font-size:9px;color:var(--mgray);}
+.cv{font-size:15px;font-weight:700;font-family:Georgia,serif;}
+.slw{margin-bottom:14px;}
+.sll{font-size:11px;color:var(--mgray);display:block;margin-bottom:6px;}
+.sll strong{color:var(--navy);}
+input[type=range]{width:100%;accent-color:var(--navy);}
+.sle{display:flex;justify-content:space-between;font-size:9px;color:var(--mgray);margin-top:2px;}
+.rbox{border-radius:8px;padding:18px;text-align:center;border:2px solid var(--green);background:rgba(26,122,74,.1);transition:.3s;}
+.rf{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.rr{font-size:40px;font-weight:700;font-family:Georgia,serif;line-height:1;}
+.rs{font-size:11px;color:var(--mgray);margin-top:6px;}
+.dkcard{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:10px;padding:16px 18px;color:#fff;}
+.dkr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px;}
+.dkt{color:#ccd;}
+.dkv{font-weight:700;}
+.dktot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--lgold);font-weight:700;}
+.dscg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.dscc{background:var(--gray);border-radius:7px;padding:9px;text-align:center;}
+.dsca{font-size:9px;color:var(--mgray);}
+.dscv{font-size:20px;font-weight:700;color:var(--green);font-family:Georgia,serif;}
+.dscf{font-size:9px;color:var(--mgray);}
+.rmap{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:10px;padding:18px;}
+.rmt{font-size:12px;font-weight:700;color:var(--lgold);margin-bottom:14px;}
+.rmg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.rmc{font-size:10px;color:var(--lgold);font-weight:700;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid rgba(184,144,42,.3);}
+.rmi{display:flex;gap:6px;margin-bottom:6px;}
+.rma{color:var(--gold);font-size:12px;line-height:1.4;flex-shrink:0;}
+.rmx{font-size:10px;color:#ccd;}
+#ftr{background:var(--navy);border-top:3px solid var(--gold);padding:8px 20px;margin-top:22px;}
+.fi{max-width:1060px;margin:0 auto;display:flex;justify-content:space-between;}
+#ftr span{font-size:9px;color:#445;}
+.cw{position:relative;height:200px;}
+.cwm{position:relative;height:230px;}
+@media(max-width:680px){.g2,.g3,.rmg{grid-template-columns:1fr;}.gf{grid-column:1;}.rband{flex-direction:column;}.rright{text-align:left;}.ht{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div class="hi">
+    <div class="ht">
+      <div class="lw">
+        <div class="lb"><span>BCP</span></div>
+        <div class="lt"><h1>Banca di Credito Popolare</h1><p>Ufficio Crediti · Finanza Strutturata</p></div>
+        <div class="dl"><h2>Memorandum di Credito — Riservato</h2><p>Basile Investment Group Holding S.r.l. · Luglio 2025</p></div>
+      </div>
+      <div class="bgs">
+        <div class="bg bga">APPROVAZIONE CONDIZIONATA</div>
+        <div class="bg bgg">Rating: BB</div>
+      </div>
+    </div>
+    <div id="nav">
+      <button class="nb on" onclick="show(0,this)">Panoramica</button>
+      <button class="nb" onclick="show(1,this)">EBITDA</button>
+      <button class="nb" onclick="show(2,this)">Debito</button>
+      <button class="nb" onclick="show(3,this)">Indici</button>
+      <button class="nb" onclick="show(4,this)">Pricing</button>
+      <button class="nb" onclick="show(5,this)">Capacità</button>
+    </div>
+  </div>
+</div>
+
+<div id="cnt">
+  <!-- 0 PANORAMICA -->
+  <div class="sec on" id="s0">
+    <div class="st"><div class="str"><div class="sb"></div><h3>Panoramica del Credito</h3></div><p>Sintesi indicatori chiave — Basile Investment Group Holding S.r.l. — FY2024</p></div>
+    <div class="alrt"><div class="ai">⚠️</div><div><div class="at">Pre-condizione al Finanziamento</div><div class="ab">Debito tributario pregresso di <strong>€2,03M</strong> (IVA 2019–2024, IRES/IRAP 2020–2023) da formalizzare in piano di rateazione prima del perfezionamento.</div></div></div>
+    <div class="g3" style="margin-bottom:16px">
+      <div class="kpi" style="border-left-color:var(--green)"><div class="kl">EBITDA Operativo FY2024</div><div class="kv" style="color:var(--green)">€1,05M</div><div class="ks">+30,5% YoY</div></div>
+      <div class="kpi" style="border-left-color:var(--blue)"><div class="kl">EBITDA Rettificato</div><div class="kv" style="color:var(--blue)">€1,39M</div><div class="ks">Incl. dividendi €344K</div></div>
+      <div class="kpi" style="border-left-color:var(--green)"><div class="kl">Utile Netto</div><div class="kv" style="color:var(--green)">€954K</div><div class="ks">+95,3% YoY</div></div>
+      <div class="kpi" style="border-left-color:var(--green)"><div class="kl">Leva Bancaria Netta</div><div class="kv" style="color:var(--green)">1,02x</div><div class="ks">Soglia max: 3,0x</div></div>
+      <div class="kpi" style="border-left-color:var(--green)"><div class="kl">Copertura Interessi</div><div class="kv" style="color:var(--green)">22,2x</div><div class="ks">Soglia min: 3,0x</div></div>
+      <div class="kpi" style="border-left-color:var(--blue)"><div class="kl">Patrimonio Netto</div><div class="kv" style="color:var(--blue)">€2,19M</div><div class="ks">+€954K vs anno prec.</div></div>
+    </div>
+    <div class="rband">
+      <div><div class="rlbl">Rating Interno BCP</div><div class="rnum">BB</div><div class="rsub">Fondamentali operativi solidi — overhang fiscale limita a sub-IG</div></div>
+      <div class="rright"><div class="rlbl">Delibera Comitato</div><div class="delib">APPROVAZIONE CONDIZIONATA</div><div class="rnote">Nuovo finanziamento max: <strong>€1,8M – €2,1M</strong></div></div>
+    </div>
+  </div>
+
+  <!-- 1 EBITDA -->
+  <div class="sec" id="s1">
+    <div class="st"><div class="str"><div class="sb"></div><h3>Analisi EBITDA</h3></div><p>Storico FY2022–2024 e proiezioni FY2025–2027 (migliaia di €)</p></div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card"><div class="ct">EBITDA Operativo vs Rettificato (€K)</div><div class="cw"><canvas id="cE"></canvas></div></div>
+      <div class="card"><div class="ct">Utile Netto — Trend (€K)</div><div class="cw"><canvas id="cU"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ct">Composizione Ricavi per Fonte (€K)</div><div class="cw"><canvas id="cR"></canvas></div></div>
+  </div>
+
+  <!-- 2 DEBITO -->
+  <div class="sec" id="s2">
+    <div class="st"><div class="str"><div class="sb"></div><h3>Struttura del Debito</h3></div><p>Composizione al 31/12/2024 — Totale €4,13M</p></div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card"><div class="ct">Composizione per Categoria</div><div class="cwm"><canvas id="cD"></canvas></div></div>
+      <div class="card"><div class="ct">Dettaglio con Indicatori</div><div id="dbr"></div><div class="alrt alrt-r" style="margin-top:12px;margin-bottom:0"><div class="ai">⛔</div><div><div class="ab">Debiti tributari €2,03M = <strong>49,1%</strong> del totale — vincolo principale</div></div></div></div>
+    </div>
+    <div class="g2">
+      <div class="dkcard"><div class="ct" style="color:var(--lgold)">Struttura Proposta BCP</div>
+        <div class="dkr"><span class="dkt">Tranche A — Senior Garantita</span><span class="dkv" style="color:var(--lgold)">€1.200.000</span></div>
+        <div class="dkr"><span class="dkt">Linea Rotativa (RCF)</span><span class="dkv" style="color:#ccd">€300.000</span></div>
+        <div class="dkr"><span class="dkt">Rinnovo Linee Esistenti</span><span class="dkv" style="color:#ccd">€1.028.084</span></div>
+        <div class="dkr"><span class="dkt">Debito Tributario Rateizzato</span><span class="dkv" style="color:#f99">€2.031.812</span></div>
+        <div class="dktot"><span>Leva Pro Forma</span><span>2,27x EBITDA Rett.</span></div>
+      </div>
+      <div class="card"><div class="ct">Scadenze Debito</div><div id="scr"></div></div>
+    </div>
+  </div>
+
+  <!-- 3 INDICI -->
+  <div class="sec" id="s3">
+    <div class="st"><div class="str"><div class="sb"></div><h3>Indici di Leva e Copertura</h3></div><p>Covenant FY2024 e posizionamento rispetto alle soglie BCP</p></div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card"><div class="ct">Leva Finanziaria — Trend</div><div class="cw"><canvas id="cL"></canvas></div></div>
+      <div class="card"><div class="ct">Scorecard Covenant FY2024</div><div id="cvr"></div></div>
+    </div>
+    <div class="card"><div class="ct">Profilo di Rischio — Radar</div><div style="max-width:480px;margin:0 auto;height:240px;position:relative"><canvas id="cRd"></canvas></div></div>
+  </div>
+
+  <!-- 4 PRICING -->
+  <div class="sec" id="s4">
+    <div class="st"><div class="str"><div class="sb"></div><h3>Griglia di Pricing</h3></div><p>Tranche A Senior Garantita — Euribor 3M (2,40%) + Spread</p></div>
+    <div class="g2">
+      <div class="card">
+        <div class="ct">Simulatore Interattivo</div>
+        <div class="slw"><label class="sll">Livello di Leva: <strong id="lv">1,00x</strong></label><input type="range" id="ls" min="0.1" max="4.0" step="0.05" value="1.0" oninput="upP()"><div class="sle"><span>0,1x</span><span>4,0x</span></div></div>
+        <div class="rbox" id="rb"><div class="rf" id="rf" style="color:var(--green)">Fascia 1 — Miglior Tasso</div><div class="rr" id="rr" style="color:var(--green)">4,15%</div><div class="rs" id="rsub">Euribor 2,40% + 175 bps</div></div>
+      </div>
+      <div class="card">
+        <div class="ct">Griglia Completa</div>
+        <table class="ptbl" id="pt">
+          <thead><tr><th>Leva</th><th>Spread</th><th>Tasso All-in</th></tr></thead>
+          <tbody>
+            <tr data-min="0" data-max="1"><td>&lt; 1,0x</td><td style="color:var(--green);font-weight:700">175 bps</td><td style="color:var(--green);font-weight:700;font-size:13px">4,15%</td></tr>
+            <tr data-min="1" data-max="1.5"><td>1,0x – 1,5x</td><td style="color:var(--green);font-weight:700">200 bps</td><td style="color:var(--green);font-weight:700;font-size:13px">4,40%</td></tr>
+            <tr data-min="1.5" data-max="2"><td>1,5x – 2,0x</td><td style="color:var(--blue);font-weight:700">225 bps</td><td style="color:var(--blue);font-weight:700;font-size:13px">4,65%</td></tr>
+            <tr data-min="2" data-max="2.5"><td>2,0x – 2,5x</td><td style="color:var(--blue);font-weight:700">275 bps</td><td style="color:var(--blue);font-weight:700;font-size:13px">5,15%</td></tr>
+            <tr data-min="2.5" data-max="3"><td>2,5x – 3,0x</td><td style="color:var(--amber);font-weight:700">350 bps</td><td style="color:var(--amber);font-weight:700;font-size:13px">5,90%</td></tr>
+            <tr data-min="3" data-max="99"><td>&gt; 3,0x</td><td style="color:var(--red);font-weight:700">450+ bps</td><td style="color:var(--red);font-weight:700;font-size:13px">6,90%+</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;padding:9px 11px;background:var(--gray);border-radius:5px;font-size:10px">
+          <strong>Commissioni:</strong> Strutturazione 1,0–1,5% · Disponibilità RCF 35% del margine · Prepayment: 2%/1%/0%
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 CAPACITÀ -->
+  <div class="sec" id="s5">
+    <div class="st"><div class="str"><div class="sb"></div><h3>Capacità di Indebitamento</h3></div><p>Simulazione nuova capacità e copertura del servizio del debito</p></div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="ct">Simulatore Capacità</div>
+        <div class="slw"><label class="sll">EBITDA Rettificato: <strong id="ev">€1.395K</strong></label><input type="range" id="es" min="600" max="2000" step="50" value="1395" oninput="upC()"><div class="sle"><span>€600K</span><span>€2.000K</span></div></div>
+        <div class="slw"><label class="sll">Leva Target: <strong id="lcv">2,0x</strong></label><input type="range" id="lcs" min="1.0" max="5.0" step="0.1" value="2.0" oninput="upC()"><div class="sle"><span>1,0x</span><span>5,0x</span></div></div>
+        <div class="rbox" id="cb"><div class="rf" style="color:var(--mgray)">Nuova Capacità Stimata</div><div class="rr" id="cr" style="color:var(--green)">€1.762K</div><div class="rs" id="cf">2,0x × €1.395K − €1.028K esistente</div></div>
+      </div>
+      <div class="card">
+        <div class="ct">DSCR Proiettato (FCL / Servizio Debito)</div>
+        <div class="cw"><canvas id="cDs"></canvas></div>
+        <div class="dscg">
+          <div class="dscc"><div class="dsca">FY2025E</div><div class="dscv">1,78x</div><div class="dscf">FCL €476K</div></div>
+          <div class="dscc"><div class="dsca">FY2026E</div><div class="dscv">2,27x</div><div class="dscf">FCL €605K</div></div>
+          <div class="dscc"><div class="dsca">FY2027E</div><div class="dscv">2,70x</div><div class="dscf">FCL €718K</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="rmap">
+      <div class="rmt">Piano di Rifinanziamento BCP — Roadmap Triennale</div>
+      <div class="rmg">
+        <div><div class="rmc">2025 — Azioni Immediate</div><div class="rmi"><span class="rma">›</span><span class="rmx">Rottamazione-quater arretrati fiscali €2,03M</span></div><div class="rmi"><span class="rma">›</span><span class="rmx">Mutuo chirografario €1,2M a 7 anni</span></div><div class="rmi"><span class="rma">›</span><span class="rmx">Linea rotativa €300K</span></div></div>
+        <div><div class="rmc">2026–2027 — Medio Termine</div><div class="rmi"><span class="rma">›</span><span class="rmx">Aumento plafond €2M post compliance</span></div><div class="rmi"><span class="rma">›</span><span class="rmx">Consolidamento portafoglio immobiliare</span></div><div class="rmi"><span class="rma">›</span><span class="rmx">Valutazione pricing ESG-linked</span></div></div>
+        <div><div class="rmc">2027–2030 — Lungo Termine</div><div class="rmi"><span class="rma">›</span><span class="rmx">Accesso mercato Minibond fino a €5M</span></div><div class="rmi"><span class="rma">›</span><span class="rmx">Estinzione debito tributario pregresso</span></div><div class="rmi"><span class="rma">›</span><span class="rmx">Upgrade rating BB+/BBB-</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ftr"><div class="fi"><span>© 2025 BCP Banca di Credito Popolare</span><span>Documento riservato · Non costituisce offerta di credito</span></div></div>
+
+<script>
+const N='#1A3A6B',B='#2B5FA4',G='#B8902A',Gr='#1A7A4A',R='#C0392B',A='#CC7A00',Mg='#8A95A3',Lg='#F5EDD0';
+Chart.defaults.font.family='Georgia,serif';Chart.defaults.color=Mg;
+const T={backgroundColor:N,borderColor:G+'55',borderWidth:1,titleColor:Lg,bodyColor:'#fff',padding:9,titleFont:{family:'Georgia,serif',weight:'bold'},bodyFont:{family:'Georgia,serif'}};
+const YY=['FY2022E','FY2023A','FY2024A','FY2025E','FY2026E','FY2027E'];
+
+function show(i,b){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('s'+i).classList.add('on');b.classList.add('on');}
+
+// charts init flag
+let inited={};
+function initCharts(id){
+  if(inited[id])return;inited[id]=true;
+  if(id==1){
+    new Chart(document.getElementById('cE'),{type:'bar',data:{labels:YY,datasets:[{label:'EBITDA Operativo',data:[643,805,1050,1140,1255,1357],backgroundColor:B,borderRadius:3},{label:'EBITDA Rettificato',data:[643,805,1395,1500,1645,1777],backgroundColor:G,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Georgia,serif'},boxWidth:10,padding:8}},tooltip:{...T,callbacks:{label:c=>` ${c.dataset.label}: €${c.raw.toLocaleString('it-IT')}K`}}},scales:{x:{grid:{display:false},ticks:{font:{family:'Georgia,serif',size:9}}},y:{grid:{color:'#eef'},ticks:{font:{family:'Georgia,serif',size:9},callback:v=>'€'+v+'K'}}}}});
+    new Chart(document.getElementById('cU'),{type:'line',data:{labels:YY,datasets:[{label:'Utile Netto',data:[396,489,954,1108,1207,1300],borderColor:Gr,backgroundColor:Gr+'22',borderWidth:3,pointBackgroundColor:Gr,pointRadius:4,fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Georgia,serif'},boxWidth:10}},tooltip:{...T,callbacks:{label:c=>` €${c.raw.toLocaleString('it-IT')}K`}}},scales:{x:{grid:{display:false},ticks:{font:{family:'Georgia,serif',size:9}}},y:{grid:{color:'#eef'},ticks:{font:{family:'Georgia,serif',size:9},callback:v=>'€'+v+'K'}}}}});
+    new Chart(document.getElementById('cR'),{type:'bar',data:{labels:YY,datasets:[{label:'Prestazioni servizi',data:[1470,1992,2701,3024,3327,3593],backgroundColor:N,stack:'a'},{label:'Locazioni',data:[38,48,47,49,51,53],backgroundColor:B,stack:'a'},{label:'Dividendi',data:[0,0,345,360,390,420],backgroundColor:G,stack:'a',borderRadius:{topLeft:3,topRight:3}}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Georgia,serif'},boxWidth:10,padding:8}},tooltip:{...T,callbacks:{label:c=>` ${c.dataset.label}: €${c.raw.toLocaleString('it-IT')}K`}}},scales:{x:{grid:{display:false},stacked:true,ticks:{font:{family:'Georgia,serif',size:9}}},y:{grid:{color:'#eef'},stacked:true,ticks:{font:{family:'Georgia,serif',size:9},callback:v=>'€'+v+'K'}}}}});
+  }
+  if(id==2){
+    new Chart(document.getElementById('cD'),{type:'doughnut',data:{labels:['Debito Bancario','Fornitori','Tributari','Infragruppo','Altri'],datasets:[{data:[1028,852,2032,120,102],backgroundColor:[B,'#4A90D9',R,A,Mg],hoverOffset:5,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'56%',plugins:{legend:{position:'bottom',labels:{font:{family:'Georgia,serif',size:9},padding:7,boxWidth:10}},tooltip:{...T,callbacks:{label:c=>` ${c.label}: €${c.raw.toLocaleString('it-IT')}K`}}}}});
+    const di=[{l:'Debito Bancario',v:1028,c:B},{l:'Debiti Fornitori',v:852,c:'#4A90D9'},{l:'Debiti Tributari',v:2032,c:R},{l:'Infragruppo',v:120,c:A},{l:'Altri',v:102,c:Mg}];
+    const dw=document.getElementById('dbr');di.forEach(d=>{const p=Math.round(d.v/4200*100);dw.innerHTML+=`<div class="br"><div class="brt"><span>${d.l}</span><span style="font-weight:700;color:${d.c}">€${d.v.toLocaleString('it-IT')}K</span></div><div class="btrack"><div class="bfill" style="width:${p}%;background:${d.c}"></div></div></div>`;});
+    const sc=[{l:'Breve termine (≤12m)',v:2714,p:66,c:R},{l:'Lungo termine (>12m)',v:1420,p:34,c:B},{l:'  bancario BT',v:158,p:15,c:Mg},{l:'  bancario LT',v:871,p:85,c:Mg}];
+    const sw=document.getElementById('scr');sc.forEach((r,i)=>{sw.innerHTML+=`<div class="br"><div class="brt"><span style="font-size:${i<2?11:10}px;${i>=2?'font-style:italic;color:'+Mg:''}">${r.l}</span><span style="font-size:${i<2?11:10}px;font-weight:700;color:${i<2?N:Mg}">€${r.v.toLocaleString('it-IT')}K</span></div><div class="btrack" style="height:${i<2?5:4}px"><div class="bfill" style="width:${r.p}%;background:${r.c}"></div></div></div>`;});
+  }
+  if(id==3){
+    new Chart(document.getElementById('cL'),{type:'line',data:{labels:YY,datasets:[{label:'Leva Effettiva',data:[1.91,1.45,1.02,0.80,0.65,0.52],borderColor:B,backgroundColor:B+'22',borderWidth:3,pointBackgroundColor:B,pointRadius:4,fill:true,tension:.35},{label:'Soglia BCP 3,0x',data:[3,3,3,3,3,3],borderColor:R,borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Georgia,serif'},boxWidth:10}},tooltip:{...T,callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}x`}}},scales:{x:{grid:{display:false},ticks:{font:{family:'Georgia,serif',size:9}}},y:{grid:{color:'#eef'},min:0,max:4,ticks:{font:{family:'Georgia,serif',size:9},callback:v=>v+'x'}}}}});
+    const cd=[{n:'Leva Finanziaria',a:1.02,s:'≤ 3,0x',u:'x',ok:true},{n:'Copertura Interessi',a:22.2,s:'≥ 3,0x',u:'x',ok:true},{n:'Equity Ratio',a:34.3,s:'≥ 20%',u:'%',ok:true},{n:'Current Ratio',a:0.63,s:'≥ 1,0x',u:'x',ok:false},{n:'DSCR',a:6.5,s:'≥ 1,25x',u:'x',ok:true}];
+    const cw=document.getElementById('cvr');cd.forEach(c=>{cw.innerHTML+=`<div class="cvr"><div class="ci">${c.ok?'✅':'🔴'}</div><div class="cn"><div class="nm">${c.n}</div><div class="sg">Soglia: ${c.s}</div></div><div class="cv" style="color:${c.ok?Gr:R}">${c.a}${c.u}</div></div>`;});
+    new Chart(document.getElementById('cRd'),{type:'radar',data:{labels:['Copertura\nInteressi','Leva\nFinanziaria','Equity\nRatio','Crescita\nRicavi','Margine\nEBITDA','DSCR'],datasets:[{label:'Basile Holding',data:[95,82,70,88,75,92],borderColor:B,backgroundColor:B+'35',borderWidth:2,pointBackgroundColor:B,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Georgia,serif'},boxWidth:10}},tooltip:{...T}},scales:{r:{min:0,max:100,ticks:{font:{family:'Georgia,serif',size:8},stepSize:20},grid:{color:'#dde'},pointLabels:{font:{family:'Georgia,serif',size:10},color:N}}}}});
+  }
+  if(id==5){
+    new Chart(document.getElementById('cDs'),{type:'bar',data:{labels:['FY2025E','FY2026E','FY2027E'],datasets:[{label:'DSCR',data:[1.78,2.27,2.70],backgroundColor:[B,B,B],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...T,callbacks:{label:c=>` DSCR: ${c.raw}x`}}},scales:{x:{grid:{display:false},ticks:{font:{family:'Georgia,serif',size:10}}},y:{grid:{color:'#eef'},max:4,ticks:{font:{family:'Georgia,serif',size:9},callback:v=>v+'x'}}}}});
+  }
+}
+
+// override show to init charts
+const _show=show;
+window.show=function(i,b){_show(i,b);initCharts(i);};
+initCharts(0);
+
+// PRICING
+function upP(){
+  const l=parseFloat(document.getElementById('ls').value);
+  document.getElementById('lv').textContent=l.toFixed(2).replace('.',',')+' x';
+  let sp,ta,fa,cl;
+  if(l<1){sp=175;ta=4.15;fa='1 — Miglior Tasso';cl=Gr;}
+  else if(l<1.5){sp=200;ta=4.40;fa='2 — Investment Grade-like';cl=Gr;}
+  else if(l<2){sp=225;ta=4.65;fa='3 — Standard';cl=B;}
+  else if(l<2.5){sp=275;ta=5.15;fa='4 — Standard';cl=B;}
+  else if(l<3){sp=350;ta=5.90;fa='5 — Monitoraggio';cl=A;}
+  else{sp=450;ta=6.90;fa='6 — Rischio Default';cl=R;}
+  const rb=document.getElementById('rb');
+  rb.style.borderColor=cl;rb.style.background=cl+'18';
+  document.getElementById('rf').style.color=cl;document.getElementById('rf').textContent='Fascia '+fa;
+  document.getElementById('rr').style.color=cl;document.getElementById('rr').textContent=ta.toFixed(2).replace('.',',')+' %';
+  document.getElementById('rsub').textContent='Euribor 2,40% + '+sp+' bps';
+  document.querySelectorAll('#pt tbody tr').forEach(tr=>{
+    const mn=parseFloat(tr.dataset.min),mx=parseFloat(tr.dataset.max),act=l>=mn&&l<mx;
+    tr.style.background=act?cl+'20':'';
+    tr.querySelectorAll('td').forEach(td=>td.style.fontWeight=act?'700':'');
+  });
+}
+
+// CAPACITY
+function upC(){
+  const e=parseInt(document.getElementById('es').value);
+  const lc=parseFloat(document.getElementById('lcs').value);
+  const cap=Math.max(0,Math.round(e*lc-1028));
+  const ok=lc<=3.0;
+  document.getElementById('ev').textContent='€'+e.toLocaleString('it-IT')+'K';
+  document.getElementById('lcv').style.color=ok?N:R;
+  document.getElementById('lcv').textContent=lc.toFixed(1).replace('.',',')+' x'+(ok?'':' ⛔');
+  const cb=document.getElementById('cb');
+  cb.style.borderColor=ok?Gr:R;cb.style.background=ok?Gr+'18':R+'18';
+  document.getElementById('cr').style.color=ok?Gr:R;
+  document.getElementById('cr').textContent='€'+cap.toLocaleString('it-IT')+'K';
+  document.getElementById('cf').textContent=lc.toFixed(1)+'x × €'+e.toLocaleString('it-IT')+'K − €1.028K esistente';
+}
+</script>
+</body>
+</html>
